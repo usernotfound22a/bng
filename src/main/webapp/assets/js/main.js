@@ -46,23 +46,21 @@
         }, 4000);
     });
 
-    // ── Cart quantity stepper ─────────────────────────────────────────
+    // ── Cart quantity buttons ─────────────────────────────────────────
     document.querySelectorAll('.qty-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            const stepper = this.closest('.qty-stepper');
-            const input   = stepper ? stepper.querySelector('.qty-input') : null;
+            const input = this.parentElement.querySelector('input[type=number]');
             if (!input) return;
-            const delta  = this.dataset.dir === 'up' ? 1 : -1;
+            const delta = this.dataset.dir === 'up' ? 1 : -1;
             const newVal = Math.max(1, (parseInt(input.value) || 1) + delta);
-            input.value  = newVal;
+            input.value = newVal;
         });
     });
 
-    // ── Confirm before delete / cancel ───────────────────────────────
+    // ── Confirm before delete ─────────────────────────────────────────
     document.querySelectorAll('.btn-confirm-delete').forEach(function (btn) {
         btn.addEventListener('click', function (e) {
-            const msg = this.dataset.confirm || 'Are you sure? This cannot be undone.';
-            if (!confirm(msg)) {
+            if (!confirm('Are you sure you want to delete this item? This cannot be undone.')) {
                 e.preventDefault();
             }
         });

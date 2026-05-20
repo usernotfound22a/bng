@@ -30,9 +30,6 @@
                     <div class="product-card-body">
                         <div class="product-card-brand">${p.brand}</div>
                         <div class="product-card-name">${p.name}</div>
-                        <div class="product-card-price">
-                            NPR <fmt:formatNumber value="${p.price}" type="number" maxFractionDigits="0"/>
-                        </div>
                         <div class="product-card-actions">
                             <a href="${pageContext.request.contextPath}/products?action=detail&id=${p.productId}" class="btn btn-secondary btn-sm">View</a>
                             <form action="${pageContext.request.contextPath}/user/order" method="post" style="flex:1;">

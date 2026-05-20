@@ -40,7 +40,6 @@ public class OrderServlet extends HttpServlet {
         switch (action == null ? "" : action) {
             case "addToCart"  -> addToCart(req, resp);
             case "removeCart" -> removeFromCart(req, resp);
-            case "updateQty"  -> updateCartQty(req, resp);
             case "checkout"   -> checkout(req, resp);
             case "cancel"     -> cancelOrder(req, resp);
             default -> resp.sendRedirect(req.getContextPath() + "/user/orders");
@@ -54,15 +53,9 @@ public class OrderServlet extends HttpServlet {
 
     private void showDetail(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        int orderId;
         try {
-            orderId = Integer.parseInt(req.getParameter("id"));
-        } catch (NumberFormatException e) {
-            resp.sendRedirect(req.getContextPath() + "/user/orders?error=invalid_order");
-            return;
-        }
-        try {
-            int userId = SessionUtil.getUser(req.getSession()).getUserId();
+            int orderId = Integer.parseInt(req.getParameter("id"));
+            int userId  = SessionUtil.getUser(req.getSession()).getUserId();
             Order order = orderService.getOrderById(orderId);
             if (order == null || order.getUserId() != userId) {
                 resp.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -76,27 +69,13 @@ public class OrderServlet extends HttpServlet {
     @SuppressWarnings("unchecked")
     private void addToCart(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        int productId;
         try {
-            productId = Integer.parseInt(req.getParameter("productId"));
-        } catch (NumberFormatException e) {
-            resp.sendRedirect(req.getContextPath() + "/products?error=invalid_product");
-            return;
-        }
-        int qty;
-        try {
-            qty = Integer.parseInt(req.getParameter("qty") != null ? req.getParameter("qty") : "1");
+            int productId = Integer.parseInt(req.getParameter("productId"));
+            int qty       = Integer.parseInt(req.getParameter("qty") != null ? req.getParameter("qty") : "1");
             if (qty < 1) qty = 1;
-        } catch (NumberFormatException e) {
-            qty = 1;
-        }
-        try {
+
             Product product = productService.getById(productId);
-            if (product == null) {
-                resp.sendRedirect(req.getContextPath() + "/products?error=not_found");
-                return;
-            }
-            if (product.getStockQuantity() < qty) {
+            if (product == null || product.getStockQuantity() < qty) {
                 resp.sendRedirect(req.getContextPath() + "/products?action=detail&id=" + productId + "&error=no_stock");
                 return;
             }
@@ -128,36 +107,6 @@ public class OrderServlet extends HttpServlet {
     }
 
     @SuppressWarnings("unchecked")
-    private void updateCartQty(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
-        int productId, qty;
-        try {
-            productId = Integer.parseInt(req.getParameter("productId"));
-            qty       = Integer.parseInt(req.getParameter("qty"));
-        } catch (NumberFormatException e) {
-            resp.sendRedirect(req.getContextPath() + "/user/order?action=cart");
-            return;
-        }
-        HttpSession session = req.getSession(false);
-        if (session != null) {
-            List<OrderItem> cart = (List<OrderItem>) session.getAttribute("cart");
-            if (cart != null) {
-                if (qty < 1) {
-                    cart.removeIf(i -> i.getProductId() == productId);
-                } else {
-                    for (OrderItem item : cart) {
-                        if (item.getProductId() == productId) {
-                            item.setQuantity(qty);
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        resp.sendRedirect(req.getContextPath() + "/user/order?action=cart");
-    }
-
-    @SuppressWarnings("unchecked")
     private void removeFromCart(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         int productId;
@@ -177,50 +126,33 @@ public class OrderServlet extends HttpServlet {
     @SuppressWarnings("unchecked")
     private void checkout(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        HttpSession session = req.getSession(false);
-        List<OrderItem> cart = session != null ? (List<OrderItem>) session.getAttribute("cart") : null;
-        if (cart == null || cart.isEmpty()) {
-            resp.sendRedirect(req.getContextPath() + "/user/order?action=cart");
-            return;
-        }
-        String address = req.getParameter("shippingAddress");
-        if (address == null || address.isBlank()) {
-            req.setAttribute("cartError", "Please provide a shipping address.");
-            req.getRequestDispatcher("/WEB-INF/views/user/cart.jsp").forward(req, resp);
-            return;
-        }
         try {
+            HttpSession session = req.getSession(false);
+            List<OrderItem> cart = session != null ? (List<OrderItem>) session.getAttribute("cart") : null;
+            if (cart == null || cart.isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/user/order?action=cart");
+                return;
+            }
+            String address = req.getParameter("shippingAddress");
+            if (address == null || address.isBlank()) {
+                req.setAttribute("cartError", "Please provide a shipping address.");
+                req.getRequestDispatcher("/WEB-INF/views/user/cart.jsp").forward(req, resp);
+                return;
+            }
             int userId  = SessionUtil.getUser(session).getUserId();
             int orderId = orderService.placeOrder(userId, cart, address);
             session.removeAttribute("cart");
             resp.sendRedirect(req.getContextPath() + "/user/order?action=detail&id=" + orderId + "&msg=placed");
-        } catch (IllegalArgumentException e) {
-            req.setAttribute("cartError", e.getMessage());
-            req.getRequestDispatcher("/WEB-INF/views/user/cart.jsp").forward(req, resp);
-        } catch (java.sql.SQLException e) {
-            String msg = e.getMessage() != null && e.getMessage().contains("Insufficient stock")
-                ? "One or more items are out of stock. Please update your cart."
-                : "Could not place your order. Please try again.";
-            req.setAttribute("cartError", msg);
-            req.getRequestDispatcher("/WEB-INF/views/user/cart.jsp").forward(req, resp);
         } catch (Exception e) { throw new ServletException(e); }
     }
 
     private void cancelOrder(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        int orderId;
         try {
-            orderId = Integer.parseInt(req.getParameter("orderId"));
-        } catch (NumberFormatException e) {
-            resp.sendRedirect(req.getContextPath() + "/user/orders?error=invalid_order");
-            return;
-        }
-        try {
-            int userId = SessionUtil.getUser(req.getSession()).getUserId();
+            int orderId = Integer.parseInt(req.getParameter("orderId"));
+            int userId  = SessionUtil.getUser(req.getSession()).getUserId();
             orderService.cancelOrder(orderId, userId);
             resp.sendRedirect(req.getContextPath() + "/user/orders?msg=cancelled");
-        } catch (java.sql.SQLException e) {
-            resp.sendRedirect(req.getContextPath() + "/user/orders?error=cancel_failed");
         } catch (Exception e) { throw new ServletException(e); }
     }
 }

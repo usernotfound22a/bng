@@ -11,7 +11,7 @@
         <h2>Welcome Back</h2>
 
         <c:if test="${param.msg eq 'registered'}">
-            <div class="alert alert-success">Registration successful! Your account is awaiting admin approval.</div>
+            <div class="alert alert-success">Registration successful! You can now login.</div>
         </c:if>
         <c:if test="${param.msg eq 'logged_out'}">
             <div class="alert alert-info">You have been logged out.</div>

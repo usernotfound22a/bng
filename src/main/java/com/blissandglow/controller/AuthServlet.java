@@ -59,11 +59,11 @@ public class AuthServlet extends HttpServlet {
                 forward(req, resp, "/WEB-INF/views/auth/login.jsp");
                 return;
             }
-            if ("PENDING".equals(user.getStatus())) {
-                req.setAttribute("error", "Your account is awaiting admin approval.");
-                forward(req, resp, "/WEB-INF/views/auth/login.jsp");
-                return;
-            }
+            //if ("PENDING".equals(user.getStatus())) {
+              //  req.setAttribute("error", "Your account is awaiting admin approval.");
+                //forward(req, resp, "/WEB-INF/views/auth/login.jsp");
+                //return;
+          //  }
             if ("REJECTED".equals(user.getStatus())) {
                 req.setAttribute("error", "Your account registration was rejected.");
                 forward(req, resp, "/WEB-INF/views/auth/login.jsp");
@@ -71,6 +71,7 @@ public class AuthServlet extends HttpServlet {
             }
             HttpSession session = req.getSession(true);
             SessionUtil.setUser(session, user);
+            session.setAttribute("isAdmin", "ADMIN".equals(user.getRole()));
 
             if ("on".equals(req.getParameter("rememberMe"))) {
                 Cookie c = new Cookie("rememberMe", String.valueOf(user.getUserId()));

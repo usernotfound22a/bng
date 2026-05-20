@@ -25,7 +25,7 @@ public class UserService {
 
         user.setPasswordHash(PasswordUtil.hash(plainPassword));
         user.setRole("CUSTOMER");
-        user.setStatus("PENDING");
+        user.setStatus("APPROVED");
         userDAO.insert(user);
         return null;
     }

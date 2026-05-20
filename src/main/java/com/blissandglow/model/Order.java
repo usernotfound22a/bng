@@ -2,6 +2,8 @@ package com.blissandglow.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 
 public class Order {
@@ -24,6 +26,10 @@ public class Order {
 
     public LocalDateTime getOrderDate() { return orderDate; }
     public void setOrderDate(LocalDateTime orderDate) { this.orderDate = orderDate; }
+    public Date getOrderDateAsDate() {
+        if (orderDate == null) return null;
+        return Date.from(orderDate.atZone(ZoneId.systemDefault()).toInstant());
+    }
 
     public BigDecimal getTotalAmount() { return totalAmount; }
     public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }

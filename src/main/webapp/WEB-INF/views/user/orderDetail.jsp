@@ -12,7 +12,7 @@
         <div class="card-header"><h3>Order Details</h3></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <div><strong>Status:</strong><br><span class="status status-${order.status.toLowerCase()}">${order.status}</span></div>
-            <div><strong>Order Date:</strong><br>${order.orderDate}</div>
+            <div><strong>Order Date:</strong><br><fmt:formatDate value="${order.orderDateAsDate}" pattern="dd MMM yyyy, hh:mm a" /></div>
             <div><strong>Shipping Address:</strong><br>${order.shippingAddress}</div>
             <div><strong>Total Amount:</strong><br>
                 <span style="font-size:1.2rem;font-weight:700;color:var(--green);">
@@ -44,8 +44,7 @@
             <form action="${pageContext.request.contextPath}/user/order" method="post">
                 <input type="hidden" name="action" value="cancel">
                 <input type="hidden" name="orderId" value="${order.orderId}">
-                <button type="submit" class="btn btn-danger btn-confirm-delete"
-                        data-confirm="Cancel this order? This cannot be undone.">Cancel Order</button>
+                <button type="submit" class="btn btn-danger btn-confirm-delete">Cancel Order</button>
             </form>
         </c:if>
     </div>

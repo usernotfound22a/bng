@@ -18,15 +18,7 @@
         </nav>
     </div>
     <div>
-        <c:if test="${param.msg eq 'cancelled'}">
-            <div class="alert alert-success alert-auto">&#10003; Order cancelled successfully.</div>
-        </c:if>
-        <c:if test="${param.error eq 'cancel_failed'}">
-            <div class="alert alert-danger alert-auto">This order cannot be cancelled (it may already be shipped or delivered).</div>
-        </c:if>
-        <c:if test="${param.error eq 'invalid_order'}">
-            <div class="alert alert-danger alert-auto">Invalid order reference.</div>
-        </c:if>
+        <c:if test="${param.msg eq 'cancelled'}"><div class="alert alert-info alert-auto">Order cancelled successfully.</div></c:if>
         <div class="card">
             <div class="card-header"><h3>Order History</h3></div>
             <c:choose>
@@ -38,7 +30,7 @@
                                 <c:forEach var="o" items="${orders}">
                                     <tr>
                                         <td>#${o.orderId}</td>
-                                        <td><fmt:formatDate value="${o.orderDate}" pattern="dd MMM yyyy" /></td>
+                                        <td><fmt:formatDate value="${o.orderDateAsDate}" pattern="dd MMM yyyy" /></td>
                                         <td>NPR <fmt:formatNumber value="${o.totalAmount}" type="number" maxFractionDigits="2"/></td>
                                         <td><span class="status status-${o.status.toLowerCase()}">${o.status}</span></td>
                                         <td style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -47,8 +39,7 @@
                                                 <form action="${pageContext.request.contextPath}/user/order" method="post" style="display:inline;">
                                                     <input type="hidden" name="action" value="cancel">
                                                     <input type="hidden" name="orderId" value="${o.orderId}">
-                                                    <button type="submit" class="btn btn-danger btn-sm btn-confirm-delete"
-                                                            data-confirm="Cancel this order? This cannot be undone.">Cancel</button>
+                                                    <button type="submit" class="btn btn-danger btn-sm btn-confirm-delete">Cancel</button>
                                                 </form>
                                             </c:if>
                                         </td>
@@ -59,12 +50,7 @@
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <div style="display:flex;flex-direction:column;align-items:center;padding:40px 20px;text-align:center;">
-                        <div style="font-size:3rem;margin-bottom:12px;">&#128230;</div>
-                        <h4 style="color:var(--text-mid);margin-bottom:8px;">No orders yet</h4>
-                        <p class="text-muted">You haven't placed any orders. Start shopping to see your orders here.</p>
-                        <a href="${pageContext.request.contextPath}/products" class="btn btn-primary mt-2">Browse Products</a>
-                    </div>
+                    <p class="text-muted">No orders yet. <a href="${pageContext.request.contextPath}/products">Start shopping!</a></p>
                 </c:otherwise>
             </c:choose>
         </div>

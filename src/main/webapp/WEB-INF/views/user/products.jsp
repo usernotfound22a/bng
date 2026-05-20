@@ -26,8 +26,6 @@
             <label>Sort By</label>
             <select name="sort" class="form-control">
                 <option value="" ${empty selectedSort ? 'selected' : ''}>Newest</option>
-                <option value="price_asc"  ${selectedSort == 'price_asc'  ? 'selected' : ''}>Price: Low to High</option>
-                <option value="price_desc" ${selectedSort == 'price_desc' ? 'selected' : ''}>Price: High to Low</option>
                 <option value="name_asc"   ${selectedSort == 'name_asc'   ? 'selected' : ''}>Name A–Z</option>
             </select>
         </div>
@@ -47,9 +45,6 @@
                         <div class="product-card-body">
                             <div class="product-card-brand">${p.brand}</div>
                             <div class="product-card-name">${p.name}</div>
-                            <div class="product-card-price">
-                                NPR <fmt:formatNumber value="${p.price}" type="number" maxFractionDigits="0"/>
-                            </div>
                             <c:if test="${p.stockQuantity == 0}">
                                 <span class="badge-out">Out of Stock</span>
                             </c:if>
